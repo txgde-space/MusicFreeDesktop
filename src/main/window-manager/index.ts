@@ -23,13 +23,19 @@ declare const LRC_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 declare const MINIMODE_WINDOW_WEBPACK_ENTRY: string;
 declare const MINIMODE_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
-
 class WindowManager implements IWindowManager {
     private static mainWindow: BrowserWindow | null = null;
     private static lrcWindow: BrowserWindow | null = null;
     private static miniModeWindow: BrowserWindow | null = null;
+    private static isQuitting = false;
 
     private ee: EventEmitter = new EventEmitter();
+
+    constructor() {
+        app.on("before-quit", () => {
+            WindowManager.isQuitting = true;
+        });
+    }
 
     getMainWindow(): BrowserWindow {
         return WindowManager.mainWindow;
@@ -173,7 +179,11 @@ class WindowManager implements IWindowManager {
         );
 
         mainWindow.on("close", (e) => {
-            if (process.platform === "win32" && AppConfig.getConfig("normal.closeBehavior") === "minimize") {
+            const shouldHideToTray = process.platform !== "darwin" &&
+                !WindowManager.isQuitting &&
+                AppConfig.getConfig("normal.closeBehavior") === "minimize";
+
+            if (shouldHideToTray) {
                 e.preventDefault();
                 mainWindow.hide();
                 mainWindow.setSkipTaskbar(true);
