@@ -6,6 +6,7 @@ import { WebpackPlugin } from "@electron-forge/plugin-webpack";
 
 import { mainConfig } from "./config/webpack.main.config";
 import { rendererConfig } from "./config/webpack.renderer.config";
+import { preloadConfig } from "./config/webpack.preload.config";
 import path from "path";
 
 const config: ForgeConfig = {
@@ -28,7 +29,7 @@ const config: ForgeConfig = {
     //   setupIcon: path.resolve(__dirname, "resources/logo.ico"),
     //   setupMsi: "MusicFreeInstaller",
     // }),
-    new MakerZIP({}, ["darwin"]),
+    new MakerZIP({}, ["darwin", "linux"]),
     new MakerDMG(
       {
         // background
@@ -58,6 +59,7 @@ const config: ForgeConfig = {
             name: "main_window",
             preload: {
               js: "./src/preload/index.ts",
+              config: preloadConfig,
             },
           },
           {
@@ -66,6 +68,7 @@ const config: ForgeConfig = {
             name: "lrc_window",
             preload: {
               js: "./src/preload/extension.ts",
+              config: preloadConfig,
             },
           },
           {
@@ -74,6 +77,7 @@ const config: ForgeConfig = {
             name: "minimode_window",
             preload: {
               js: "./src/preload/extension.ts",
+              config: preloadConfig,
             },
           },
           /** webworkers */
