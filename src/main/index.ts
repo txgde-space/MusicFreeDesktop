@@ -22,6 +22,33 @@ import messageBus from "@shared/message-bus/main";
 import shortCut from "@shared/short-cut/main";
 import voidCallback from "@/common/void-callback";
 
+
+// On Linux, check if the display server is Wayland or X11 and set appropriate flags.
+function setupLinuxDisplayFlags() {
+    if (process.platform !== "linux") {
+        return;
+    }
+
+    const sessionType = process.env.XDG_SESSION_TYPE?.toLowerCase();
+    const hasWaylandDisplay = !!process.env.WAYLAND_DISPLAY;
+    const hasX11Display = !!process.env.DISPLAY;
+    const isWayland = sessionType === "wayland" || (hasWaylandDisplay && sessionType !== "x11");
+    const isX11 = sessionType === "x11" || (!hasWaylandDisplay && hasX11Display);
+
+    if (isX11) {
+        return;
+    }
+
+    app.commandLine.appendSwitch("ozone-platform-hint", "auto");
+
+    if (isWayland) {
+        app.commandLine.appendSwitch("enable-features", "WaylandWindowDecorations");
+        app.commandLine.appendSwitch("enable-wayland-ime");
+    }
+}
+
+setupLinuxDisplayFlags();
+
 // portable
 if (process.platform === "win32") {
     try {
