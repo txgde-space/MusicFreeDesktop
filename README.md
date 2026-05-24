@@ -1,4 +1,12 @@
 # MusicFree 桌面版
+
+> [!NOTE]
+> 这是面向 Linux Wayland 环境的非官方适配分支，主要用于改善 Wayland 下的缩放、输入法以及部分窗口管理器中的关闭行为。
+>
+> 该分支暂未直接提交到上游仓库，主要原因是当前适配包含 Electron 大版本升级，影响范围较大，尚未经过 Windows、macOS、X11 以及不同 Linux 发行版的广泛测试。对于普通用户，仍建议优先使用上游正式版本；如果你正在 Wayland 环境下遇到显示缩放、fcitx5/Rime 输入或窗口关闭行为问题，可以尝试本分支构建。
+>
+> 本分支保留原项目来源与许可证说明，原项目地址：https://github.com/maotoumao/MusicFreeDesktop
+
 ![GitHub Repo stars](https://img.shields.io/github/stars/maotoumao/MusicFreeDesktop) 
 ![GitHub forks](https://img.shields.io/github/forks/maotoumao/MusicFreeDesktop)
 ![star](https://gitcode.com/maotoumao/MusicFreeDesktop/star/badge.svg)
