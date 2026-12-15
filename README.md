@@ -20,6 +20,13 @@
 
 ---
 
+> [!NOTE]
+> **Linux Wayland 非官方适配分支** · 基于 [MusicFree Desktop](https://github.com/maotoumao/MusicFreeDesktop) 1.x，沿用上游的 Electron 版本和 `src/` 源码。
+>
+> 在 Wayland 会话中默认使用原生窗口，支持 Fcitx5 + Rime 中文输入、桌面歌词和迷你播放器拖动。支持 Layer Shell 的桌面还可以启用置顶和鼠标穿透。X11 会话沿用原有设置。
+>
+> 下方下载链接指向上游正式版。体验本分支请按[快速开始](#快速开始)从源码启动，置顶所需的可选依赖见 [Wayland 使用说明](#wayland-使用说明)。
+
 > [!IMPORTANT]
 > **项目使用约定**
 >
@@ -160,18 +167,41 @@ my-theme/
 
 ## 🛠️ 启动项目
 
+### Wayland 使用说明
+
+**中文输入**　请先启动 Fcitx5 并配置 Rime。应用默认通过 `text-input-v3` 接入输入法。使用原生输入和窗口拖动无需安装悬浮窗口的辅助依赖。
+
+**悬浮窗口**
+
+在普通 Wayland 窗口中，拖动歌词文字或迷你播放器的歌曲信息区即可请求桌面移动窗口。工具栏、封面和播放按钮保留点击操作。平铺桌面可能需要先将窗口切为浮动。
+
+如果桌面支持 Layer Shell，启动时可自动使用置顶层显示迷你播放器和已开启置顶的桌面歌词。此模式在第一个显示器内恢复位置，支持歌词水平居中和字号调整。锁定歌词后鼠标会穿透整个歌词窗口，可通过托盘或歌词设置解锁。关闭歌词置顶会切回普通窗口。
+
+辅助程序使用 `/usr/bin/python3`、PyGObject、PyCairo、GTK 4 和 gtk4-layer-shell（含 GI 类型库）。画面和指针事件通过本地进程管道传递。缺少依赖、桌面不支持该协议或辅助程序退出时，应用会退回普通窗口。
+
+在 Arch Linux 上可用以下命令安装可选依赖。
+
+```bash
+sudo pacman -S --needed python-gobject python-cairo gtk4 gtk4-layer-shell
+```
+
+**兼容模式**　切换模式前请先从托盘退出 MusicFree。
+
+- 使用 `--disable-layer-shell` 可保留原生 Wayland 并关闭置顶层。
+- 需要 XWayland 时可选择桌面菜单中的「使用 XWayland 启动」，或加上 `--ozone-platform=x11`。开发时可用 `pnpm start -- --ozone-platform=x11`。
+
 ### 环境要求
 
-|  依赖   |  版本  |
-| :-----: | :----: |
-| Node.js | >= 18  |
-|  pnpm   | latest |
+|  依赖   |    版本     |
+| :-----: | :---------: |
+| Node.js | 推荐 22 LTS |
+|  pnpm   |   latest    |
 
 ### 快速开始
 
 ```bash
-# 克隆仓库
-git clone https://github.com/maotoumao/MusicFreeDesktop.git
+# 克隆 Wayland 适配分支
+git clone --branch wayland https://github.com/txgde-space/MusicFreeDesktop.git
 cd MusicFreeDesktop
 
 # 安装依赖
@@ -180,19 +210,19 @@ pnpm install
 # 启动应用
 pnpm start
 
-# 开发模式（启用 Electron DevTools）
-pnpm run dev
+# 构建本地可执行程序，输出到 out/ 目录
+pnpm run package
 ```
 
 ### 常用命令
 
-|       命令        | 说明       |
-| :---------------: | ---------- |
-|   `pnpm start`    | 启动应用   |
-|  `pnpm run dev`   | 开发模式   |
-|  `pnpm run make`  | 构建安装包 |
-|  `pnpm run lint`  | 代码检查   |
-| `pnpm run format` | 代码格式化 |
+|        命令        | 说明         |
+| :----------------: | ------------ |
+|    `pnpm start`    | 启动应用     |
+| `pnpm run package` | 构建本地程序 |
+|  `pnpm run make`   | 构建安装包   |
+|  `pnpm run lint`   | 代码检查     |
+| `pnpm run format`  | 代码格式化   |
 
 ---
 
