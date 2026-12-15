@@ -190,6 +190,12 @@ sudo pacman -S --needed python-gobject python-cairo gtk4 gtk4-layer-shell
 - 使用 `--disable-layer-shell` 可保留原生 Wayland 并关闭置顶层。
 - 需要 XWayland 时可选择桌面菜单中的「使用 XWayland 启动」，或加上 `--ozone-platform=x11`。开发时可用 `pnpm start -- --ozone-platform=x11`。
 
+### 发布 Wayland 版本
+
+仓库所有者可在 [Release Wayland](https://github.com/txgde-space/MusicFreeDesktop/actions/workflows/release-wayland.yml) 中选择 `Run workflow`，分支选 `wayland`。默认只构建，运行完成后可在 `wayland-linux-x64` 产物中下载压缩包和 SHA-256 校验文件。
+
+勾选发布选项后，工作流会用 `package.json` 中的正式版本号创建 [GitHub Release](https://github.com/txgde-space/MusicFreeDesktop/releases)，例如 `1.0.1`。已有标签不会被覆盖。发布后仍需单独更新 AUR 的版本和校验值。
+
 ### 环境要求
 
 |  依赖   |    版本     |

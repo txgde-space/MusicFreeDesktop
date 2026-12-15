@@ -31,6 +31,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### 开发者
 
+- Wayland 分支可独立构建和发布 Linux x64 压缩包及 SHA-256 校验文件。
 - 补全类型前缀并去重，应用内说明不再带末尾 issue 号。
 - 新增「开发者」小节，仅入更新日志和 Release，不进弹窗；纯开发者版可发版。
 - 发布时对超过中文 40 字或英文 100 字符的条目发出非阻塞警告。
@@ -54,6 +55,7 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 ### Developers
 
+- The Wayland branch can build and publish a Linux x64 archive with a SHA-256 checksum.
 - Tag every entry, dedupe type words, and drop trailing issue refs from in-app notes.
 - Add Developers section: changelog and GitHub Release only, not app dialog; dev-only releases work.
 - Warn without blocking release when entries exceed 40 Chinese or 100 English characters.

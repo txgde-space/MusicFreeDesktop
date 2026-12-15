@@ -1,0 +1,97 @@
+name: Release Wayland
+run-name: ${{ inputs.publish && '发布' || '构建' }} Wayland Linux x64 · ${{ github.ref_name }}
+
+on:
+    workflow_dispatch:
+        inputs:
+            publish:
+                description: '发布到 GitHub Releases（默认只构建并上传 Actions 产物）'
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        if: github.ref == 'refs/heads/wayland' && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+        runs-on: ubuntu-24.04
+        timeout-minutes: 45
+        outputs:
+            version: ${{ steps.archive.outputs.version }}
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  persist-credentials: false
+            - uses: pnpm/action-setup@v5
+              with:
+                  version: 10.2.1
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - run: pnpm install --frozen-lockfile
+            - run: pnpm run package
+            - name: 打包并校验 AUR 所需文件
+              id: archive
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  version=$(node -p "require('./package.json').version")
+                  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::需要正式版本号 x.y.z"; exit 1; }
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+
+                  # 与 musicfree-desktop-wayland-bin 的 source 和 package() 保持一致。
+                  dir="MusicFree-wayland-linux-x64-$version"
+                  file="MusicFree-Desktop-Linux-Wayland-x64-$version.tar.gz"
+                  mv out/MusicFree-linux-x64 "out/$dir"
+                  install -m644 LICENSE "out/$dir/LICENSE.MusicFree"
+                  cd out
+                  chmod 755 "$dir"
+                  test -x "$dir/MusicFree"
+                  test -x "$dir/chrome-sandbox"
+                  test -s "$dir/resources/app.asar"
+                  test -s "$dir/resources/res/logo.png"
+                  test -s "$dir/resources/res/linux/layer.py"
+                  tar -czf "$file" "$dir"
+                  sha256sum "$file" | tee "$file.sha256" >> "$GITHUB_STEP_SUMMARY"
+            - uses: actions/upload-artifact@v6
+              with:
+                  name: wayland-linux-x64
+                  path: out/MusicFree-Desktop-Linux-Wayland-x64-*.tar.gz*
+                  compression-level: 0
+                  if-no-files-found: error
+
+    publish:
+        needs: build
+        if: inputs.publish && github.actor == github.repository_owner && github.triggering_actor == github.repository_owner
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        permissions:
+            contents: write
+        concurrency:
+            group: release-wayland
+            cancel-in-progress: false
+        steps:
+            - uses: actions/download-artifact@v5
+              with:
+                  name: wayland-linux-x64
+            - name: 创建 GitHub Release
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ needs.build.outputs.version }}
+              run: |
+                  set -euo pipefail
+                  file="MusicFree-Desktop-Linux-Wayland-x64-$VERSION.tar.gz"
+                  sha256sum --check "$file.sha256"
+                  # 同一版本的 AUR 校验值必须稳定，禁止复用已有标签。
+                  refs=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$VERSION" --jq '.[].ref')
+                  if grep -Fxq "refs/tags/$VERSION" <<< "$refs"; then
+                      echo "::error::标签 $VERSION 已存在，请使用新版本号。"
+                      exit 1
+                  fi
+                  gh release create "$VERSION" "$file" "$file.sha256" \
+                      --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+                      --title "MusicFree Wayland $VERSION · Linux x64" \
+                      --notes "原生 Wayland 和 Fcitx5/Rime 支持。悬浮窗口的可选依赖及回退方式见 [使用说明]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/README.md#wayland-使用说明)。"
